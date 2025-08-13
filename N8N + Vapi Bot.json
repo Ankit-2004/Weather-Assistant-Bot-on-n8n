@@ -1,0 +1,149 @@
+{
+  "name": "N8N + Vapi",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f4ab6556-60a4-4e9c-84c0-e481fcabdd7d",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -80
+      ],
+      "id": "0b8f7caa-387b-4f42-8a86-270a3b081aa7",
+      "name": "Webhook",
+      "webhookId": "f4ab6556-60a4-4e9c-84c0-e481fcabdd7d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Find the weather from {{ $json.body.message.toolCalls[0].function.arguments.Place }}\nONLY Output one sentence, no newlines.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        -80
+      ],
+      "id": "f65a927b-abd3-4840-a8e8-5d5f76927055",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "cityName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('City', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.openWeatherMapTool",
+      "typeVersion": 1,
+      "position": [
+        64,
+        128
+      ],
+      "id": "5ed5fe5f-6adb-4de9-b066-2d845c74dee3",
+      "name": "OpenWeatherMap",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "Ii7bdIvEIYB2jXJl",
+          "name": "OpenWeatherMap account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        128
+      ],
+      "id": "b4e6e304-f419-4c6d-b1ec-2ed4b9b4367f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "srrg1X1XLidhVWgv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n   \"results\": [\n       {\n         \"toolcallid\": \"{{ $('Webhook').item.json.body.message.toolCalls[0].id }}\",\n         \"result\": \"{{ $json.output }}\"\n       }\n   ]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        -80
+      ],
+      "id": "dc098cb3-4329-4672-97c0-7c642a742bb6",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "86d6ac92-b530-4c13-acc4-c7af1337a29b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfdd6253b33a0cee3126f754c684bad5317b1ea26533609513ac2269b560a128"
+  },
+  "id": "GgaqelFchdvxAW8F",
+  "tags": []
+}
